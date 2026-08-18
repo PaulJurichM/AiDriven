@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Расхождение между постановкой и реализацией — метод и перенос практики</title>
+<meta name="description" content="Метод сверки спецификации, кода, схемы данных и трекера с помощью ИИ. Перенос практики в команду аналитиков: контур, регламент, замер.">
+<meta property="og:title" content="Спецификация говорит одно. Реализация делает другое.">
+<meta property="og:description" content="Метод, при котором расхождения находятся до техпилота. Перенос практики в команду аналитиков.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="ai_files/css2_o2Qp.css" rel="stylesheet">
+<style>
+:root{
+  --ink:#14100C;
+  --surface:#1E1812;
+  --surface-2:#251E16;
+  --amber:#E8A33D;
+  --amber-dim:#8A6A34;
+  --red:#D9483B;
+  --paper:#EDE4D6;
+  --text:#C9BDAC;
+  --muted:#998C7B;
+  --line:#332A20;
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Golos Text',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--ink);color:var(--paper);
+  font-family:var(--body);font-size:17px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:840px;margin:0 auto;padding:0 28px}
+p{margin:0 0 18px;max-width:66ch;color:var(--text)}
+p.lead{color:#DCD1BF}
+
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--amber-dim);margin:0 0 22px;
+}
+
+/* hero */
+.hero{padding:100px 0 76px;border-bottom:1px solid var(--line)}
+.hero h1{
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(29px,5.2vw,50px);line-height:1.18;
+  letter-spacing:-.015em;margin:0 0 30px;color:var(--paper);
+}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .lede{font-size:clamp(17px,2.1vw,20px);color:#DCD1BF;max-width:58ch;margin:0}
+.byline{margin-top:38px;font-family:var(--mono);font-size:13px;color:var(--muted)}
+a.inline{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amber-dim)}
+a.inline:hover{border-bottom-color:var(--amber)}
+
+/* sections */
+section{padding:72px 0;border-bottom:1px solid var(--line)}
+h2{
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(23px,3.3vw,31px);line-height:1.26;
+  letter-spacing:-.01em;margin:0 0 26px;color:var(--paper);
+}
+h3{font-family:var(--body);font-weight:600;font-size:17px;margin:38px 0 12px;color:var(--paper)}
+
+/* diagram */
+.figure{padding:56px 0 8px}
+.figure svg{width:100%;height:auto;display:block}
+.figcap{font-family:var(--mono);font-size:13px;color:var(--muted);margin:22px 0 0;max-width:64ch;line-height:1.7}
+.figcap b{color:var(--paper);font-weight:500}
+.figcap .bad{color:var(--red)}
+.edge{stroke:var(--amber-dim);stroke-width:1.25;fill:none}
+.edge-bad{stroke:var(--red);stroke-width:1.75;stroke-dasharray:5 4;fill:none}
+.node-box{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+.node-label{font-family:'JetBrains Mono',monospace;font-size:13px;fill:var(--paper)}
+.node-sub{font-family:'JetBrains Mono',monospace;font-size:10.5px;fill:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .edge{stroke-dasharray:460;stroke-dashoffset:460;animation:draw 1.1s ease-out forwards}
+  .edge:nth-of-type(2){animation-delay:.08s}
+  .edge:nth-of-type(3){animation-delay:.16s}
+  .edge:nth-of-type(4){animation-delay:.24s}
+  .edge-bad{opacity:0;animation:fade .55s ease-out 1.15s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{to{opacity:1}}
+}
+
+/* result rows */
+.result{margin:26px 0 0;border-top:1px solid var(--line)}
+.result div{
+  display:flex;gap:22px;align-items:baseline;
+  padding:15px 0;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:14px;color:var(--text);
+}
+.result .v{color:var(--amber);white-space:nowrap;min-width:120px}
+
+/* sources table */
+.sources{width:100%;border-collapse:collapse;margin-top:8px}
+.sources th{
+  text-align:left;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--amber-dim);
+  font-weight:400;padding:0 16px 12px 0;border-bottom:1px solid var(--line);
+}
+.sources td{padding:15px 16px 15px 0;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px;color:var(--text)}
+.sources td:first-child{font-family:var(--mono);font-size:13.5px;color:var(--paper);white-space:nowrap;width:32%}
+
+/* roles pipeline */
+.roles{margin:8px 0 0;padding:0 0 0 26px;list-style:none;border-left:1px solid var(--line)}
+.roles li{position:relative;padding:13px 0 13px 0;font-size:16px;color:var(--text)}
+.roles li::before{
+  content:'';position:absolute;left:-31px;top:22px;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--ink);border:1px solid var(--amber-dim);
+}
+.roles li b{color:var(--paper);font-weight:600}
+
+/* limits */
+.limits{margin:0;padding:0;list-style:none}
+.limits li{padding:15px 0;border-top:1px solid var(--line);color:var(--text);font-size:16px}
+.limits li:last-child{border-bottom:1px solid var(--line)}
+.limits b{color:var(--paper);font-weight:600}
+
+/* offer */
+.offer{background:var(--surface);border-left:2px solid var(--amber);padding:28px 30px;margin-top:10px}
+.offer p:last-child{margin-bottom:0}
+
+/* closing */
+.kicker{
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(20px,2.9vw,27px);line-height:1.4;
+  color:var(--paper);max-width:24ch;margin:0 0 26px;
+}
+.kicker em{font-style:normal;color:var(--amber)}
+
+footer{padding:70px 0 92px}
+footer p{color:var(--muted);font-size:15px}
+.note{font-family:var(--mono);font-size:12.5px;color:#6B6053;margin-top:42px;max-width:66ch;line-height:1.75}
+
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+@media (max-width:620px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  .hero{padding:64px 0 54px}
+  section{padding:56px 0}
+  .result div{flex-direction:column;gap:4px}
+  .sources,.sources tbody,.sources tr,.sources td{display:block;width:100%}
+  .sources thead{display:none}
+  .sources tr{border-bottom:1px solid var(--line);padding:14px 0}
+  .sources td{border:0;padding:2px 0;width:auto}
+  .sources td:first-child{color:var(--amber);white-space:normal;padding-bottom:6px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Практика системного аналитика</p>
+    <h1>Спецификация говорит одно.<br>Реализация делает <em>другое</em>.<br>Вопрос только в том, когда об этом узнают.</h1>
+    <p class="lede">Обычно — на техпилоте. Иногда на проде. И почти никогда в тот момент, когда расхождение ещё дёшево починить.</p>
+    <p class="byline">Павел Юрич — системный аналитик, солюшн-архитектор, 10+ лет международных проектов</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Откуда это взялось</p>
+    <h2>Аналитик знает о проблеме лучше всех и ничего не может сделать</h2>
+    <p class="lead">Постановка и код расходятся всегда. Не потому, что 
+кто-то плохо работает, а потому, что это разные тексты, написанные 
+разными людьми в разное время, и никто не обязан регулярно сверять один с
+ другим.</p>
+    <p>Чтобы увидеть противоречие, надо держать четыре документа в 
+голове одновременно — спецификацию, код, схему данных и задачу в 
+трекере. У четырёх источников шесть пар сопоставления. Вручную регулярно
+ проверяют одну-две. Остальные — когда уже сломалось.</p>
+  </div>
+</section>
+
+<div class="wrap figure">
+  <svg viewBox="0 0 820 340" role="img" aria-label="Четыре источника и шесть пар сопоставления между ними; диагональные пары отмечены как пропускаемые">
+    <line class="edge" x1="180" y1="72" x2="640" y2="72"></line>
+    <line class="edge" x1="180" y1="268" x2="640" y2="268"></line>
+    <line class="edge" x1="130" y1="110" x2="130" y2="230"></line>
+    <line class="edge" x1="690" y1="110" x2="690" y2="230"></line>
+    <line class="edge-bad" x1="185" y1="105" x2="635" y2="235"></line>
+    <line class="edge-bad" x1="635" y1="105" x2="185" y2="235"></line>
+    <g>
+      <rect class="node-box" x="20" y="42" width="220" height="62" rx="3"></rect>
+      <text class="node-label" x="40" y="72">Постановка</text>
+      <text class="node-sub" x="40" y="90">Confluence · спецификации</text>
+    </g>
+    <g>
+      <rect class="node-box" x="580" y="42" width="220" height="62" rx="3"></rect>
+      <text class="node-label" x="600" y="72">Код</text>
+      <text class="node-sub" x="600" y="90">Git · ветки, MR, конфиги</text>
+    </g>
+    <g>
+      <rect class="node-box" x="20" y="236" width="220" height="62" rx="3"></rect>
+      <text class="node-label" x="40" y="266">Схема данных</text>
+      <text class="node-sub" x="40" y="284">Таблицы, типы, ключи</text>
+    </g>
+    <g>
+      <rect class="node-box" x="580" y="236" width="220" height="62" rx="3"></rect>
+      <text class="node-label" x="600" y="266">Трекер</text>
+      <text class="node-sub" x="600" y="284">Задачи, история изменений</text>
+    </g>
+  </svg>
+  <p class="figcap">Четыре источника — <b>шесть пар сопоставления</b>. <span class="bad">Диагонали</span> — те, до которых обычно не доходят руки: постановка против схемы данных, код против трекера.</p>
+</div>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Что было сделано</p>
+    <h2>Контур, в котором модель читает все четыре источника сразу</h2>
+    <p>Не чат-бот, который пишет текст, а связка коннекторов с 
+правилами: что читать, в каком порядке, что считать расхождением, что 
+показать человеку и в какой момент остановиться и спросить.</p>
+    <p>На одном сервисе в проекте крупного заказчика:</p>
+    <div class="result">
+      <div><span class="v">5 расхождений</span><span>между постановкой и реализацией, найдены до техпилота и закрыты задачами, а не инцидентами</span></div>
+      <div><span class="v">4 ч против ~16 ч</span><span>сверка спецификации с кодом и схемой данных против ручного варианта</span></div>
+      <div><span class="v">чек-лист E2E</span><span>целевая спецификация, наложенная на фактический процесс и разложенная на обязательное, отложенное и расходящееся</span></div>
+    </div>
+
+    <h3>Что оказалось важнее результата</h3>
+    <p>Находки закрылись задачами и забылись. Осталось другое — набор 
+правил, по которым это воспроизводится: порядок работы с источниками, 
+роли, на которые разложен процесс, принцип, по которому ничего не 
+записывается без подтверждения, и список граблей, каждая из которых 
+стоила одного потерянного вечера.</p>
+    <p>Коннекторы подключает любой инженер за вечер. Регламент их 
+эксплуатации не гуглится — он набивается. Поэтому у большинства команд 
+ИИ-инструменты формально есть, а работу они не ускоряют: доступ к модели
+ получили все, а правил, по которым с ней работать, нет ни у кого.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Как это устроено</p>
+    <h2>Принцип, источники, роли, правила</h2>
+    <p>Модель подключается не к чату, а к рабочему контуру: читает те же
+ системы, что и аналитик, но все сразу. Ценность не в генерации текста —
+ её дают любые инструменты. Ценность в том, что четыре источника открыты
+ одновременно и их можно сопоставить попарно, включая те пары, до 
+которых руками не доходят.</p>
+
+    <h3>Источники</h3>
+    <table class="sources">
+      <thead><tr><th>Источник</th><th>Что даёт</th></tr></thead>
+      <tbody>
+        <tr><td>Confluence, Jira</td><td>Спецификации, задачи, история версий и диффы страниц, поиск по CQL и JQL</td></tr>
+        <tr><td>Git</td><td>Исходники, конфиги, ветки и merge request — сверка постановки с тем, что написано</td></tr>
+        <tr><td>PostgreSQL</td><td>Структура схемы: таблицы, типы, ключи, ограничения</td></tr>
+        <tr><td>HTTP к API</td><td>Вызов метода на стенде: контракт из спецификации против фактического поведения</td></tr>
+        <tr><td>Figma</td><td>Макеты, структура фреймов, токены — вход для UI-спецификаций</td></tr>
+        <tr><td>Браузерный агент</td><td>Системы, у которых нет API</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:22px">Подключение к базе ограничено структурой.
+ Содержимое строк методу не нужно ни на одной стадии: сверка работает со
+ схемой, а не с данными. Это не осторожность, а свойство задачи — и оно 
+снимает половину вопросов на входе.</p>
+
+    <h3>Роли</h3>
+    <p>Процесс разложен на семь ролей, каждая со своей зоной ответственности и своими критериями.</p>
+    <ul class="roles">
+      <li><b>Навигатор</b> — собирает use case</li>
+      <li><b>Детализатор</b> — разворачивает его в шесть типов спецификаций</li>
+      <li><b>Страж</b> — проводит архитектурное ревью</li>
+      <li><b>Бизнес-линза</b> — проверяет, решает ли постановка заявленную задачу</li>
+      <li><b>Прагматик</b> — оценивает реализуемость</li>
+      <li><b>Стандарт</b> — закрывает финальный гейт качества</li>
+      <li><b>Эволюция</b> — собирает обратную связь и правит правила</li>
+    </ul>
+    <p style="margin-top:22px">Смысл разделения в том, что типовые 
+замечания архитектора и лида аналитики ловятся до того, как постановка 
+ушла человеку на согласование. Один проход модели по всему сразу этого 
+не даёт — он даёт средний по больнице текст без явных провалов и без 
+явной глубины.</p>
+
+    <h3>Правила работы</h3>
+    <p>Ничего не записывается без подтверждения: сначала план, что и 
+куда будет записано, затем подтверждение человеком, затем запись одним 
+батчем. Это не перестраховка — модель уверенно ошибается в доменных 
+деталях, и цена такой ошибки в постановке выше, чем экономия от 
+автоматической записи. Ответственность за результат остаётся на 
+аналитике; всё, что выдаёт связка, — черновик, требующий предметного 
+ревью.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Границы</p>
+    <h2>Что не работает</h2>
+    <ul class="limits">
+      <li><b>Без документации.</b> Если постановок нет или они противоречат друг другу, сверять нечего — сначала документация, потом автоматизация.</li>
+      <li><b>Как первый инструмент джуна.</b> Чтобы редактировать черновик, надо уметь отличать хорошую спецификацию от плохой.</li>
+      <li><b>Без разобранной инфраструктуры.</b> Таймауты на больших 
+страницах, отсутствие частичного обновления, дрейф регистрации 
+коннекторов. Эти вещи не описаны нигде — они набиваются, и половина 
+ценности переноса практики именно в них.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Что я предлагаю</p>
+    <h2>Перенос практики в команду, а не инструмент и не подписку</h2>
+    <div class="offer">
+      <p>Настройка контура под конкретный стек. Регламент в письменном 
+виде. Разбор двух-трёх реальных задач вместе с аналитиками. Замер по 
+времени против ручного варианта.</p>
+      <p>На выходе — процесс, который живёт без меня, и цифры, по которым принимается решение о масштабировании.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="kicker">ИИ не делает работу аналитика быстрее. Он меняет <em>момент</em>, когда становится известно, что постановка и реальность разошлись.</p>
+    <p>Я не продаю модель. Я знаю, как выглядит постановка, которую 
+вернут на доработку, и что происходит на go-live, когда выясняется, что о
+ чём-то договорились устно.</p>
+    <p style="margin-top:26px">Написать — <a class="inline" href="https://linkedin.com/in/paul-jurich/">LinkedIn</a> · читать — <a class="inline" href="https://malari.tilda.ws/blog">блог</a></p>
+    <p class="note">Кейсы описаны обобщённо. Названия систем, сервисов, 
+задач и объектов данных не приводятся; речь о типах находок и о методе, а
+ не о конкретной инсталляции.</p>
+  </div>
+</footer>
+
+
+
+</body></html>
