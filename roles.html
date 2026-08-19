@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Семь ролей: кто что проверяет — конвейер производства постановок</title>
+<meta name="description" content="Развёрнутое описание семи ролей конвейера производства постановок: что делает каждая, что проверяет и что заворачивает назад.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14100C; --surface:#1E1812; --surface-2:#251E16;
+  --amber:#E8A33D; --amber-dim:#8A6A34; --red:#D9483B;
+  --paper:#EDE4D6; --text:#C9BDAC; --muted:#998C7B; --line:#332A20;
+  --display:'Unbounded',system-ui,sans-serif;
+  --body:'Golos Text',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:800px;margin:0 auto;padding:0 28px}
+p{margin:0 0 18px;max-width:66ch;color:var(--text)}
+p.lead{color:#DCD1BF}
+a.inline{color:var(--amber);text-decoration:none;border-bottom:1px solid var(--amber-dim)}
+a.inline:hover{border-bottom-color:var(--amber)}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+/* back link */
+.topnav{padding:26px 0 0}
+.back{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;
+  color:var(--muted);text-decoration:none;
+}
+.back:hover{color:var(--amber)}
+.back span{color:var(--amber-dim);margin-right:8px}
+
+/* head */
+.head{padding:52px 0 66px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-dim);margin:0 0 20px}
+.head h1{font-family:var(--display);font-weight:300;font-size:clamp(27px,4.6vw,44px);line-height:1.2;letter-spacing:-.015em;margin:0 0 28px;color:var(--paper)}
+
+/* role blocks */
+.role{padding:52px 0;border-bottom:1px solid var(--line)}
+.role .num{
+  font-family:var(--mono);font-size:12px;letter-spacing:.12em;
+  color:var(--amber-dim);display:block;margin:0 0 10px;
+}
+.role h2{
+  font-family:var(--display);font-weight:300;
+  font-size:clamp(22px,3.1vw,29px);line-height:1.25;
+  letter-spacing:-.01em;margin:0 0 24px;color:var(--paper);
+}
+.role dl{margin:0}
+.role dt{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--amber-dim);
+  margin:22px 0 8px;
+}
+.role dt:first-child{margin-top:0}
+.role dd{margin:0;color:var(--text);max-width:66ch}
+.io{
+  margin-top:26px;padding-top:18px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:13px;color:var(--muted);line-height:1.7;
+}
+.io b{color:var(--paper);font-weight:500}
+.aside{
+  margin-top:22px;border-left:2px solid var(--amber);
+  background:var(--surface);padding:18px 22px;
+}
+.aside p{margin:0;font-size:16px}
+
+footer{padding:64px 0 88px}
+footer p{color:var(--muted);font-size:15px}
+.note{font-family:var(--mono);font-size:12.5px;color:#6B6053;margin-top:38px;max-width:66ch;line-height:1.75}
+
+@media (max-width:620px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  .head{padding:40px 0 48px}
+  .role{padding:42px 0}
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="wrap">
+    <a class="back" href="index.html"><span>←</span>Сквозной контур постановки</a>
+  </div>
+</nav>
+
+<header class="head">
+  <div class="wrap">
+    <p class="eyebrow">Звено 1 — производство постановок</p>
+    <h1>Семь ролей: кто что проверяет</h1>
+    <p class="lead">Постановка проходит семь гейтов до того, как уйти человеку на согласование. Каждая роль отвечает за свой класс ошибок и имеет право вернуть работу назад, пока её критерии не закрыты.</p>
+    <p>Смысл разделения не в имитации команды. Один проход модели по всему сразу даёт средний по больнице текст — без явных провалов и без явной глубины, потому что внимание размазано по десятку разных требований к качеству. Разнесённые роли работают иначе: каждая приходит с одним вопросом и задаёт его до конца.</p>
+  </div>
+</header>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">01</span>
+    <h2>Навигатор</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Собирает use case: кто действующее лицо, что он хочет получить, при каких условиях начинает и чем заканчивает.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Что задача сформулирована как задача, а не как решение. Что известны границы: где сценарий начинается, где заканчивается, что остаётся снаружи. Что есть основной поток и названы альтернативные.</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Формулировки вида «сделать кнопку», в которых зашито готовое решение и не виден исходный сценарий. Сценарии без явного окончания — их невозможно ни разложить на шаги, ни проверить.</dd>
+    </dl>
+    <p class="io"><b>Вход</b> — бизнес-требования, заметки со встречи, существующая документация. <b>Выход</b> — use case и концепт для согласования с заказчиком.</p>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">02</span>
+    <h2>Детализатор</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Определяет, какие аспекты решения задеты сценарием, и разворачивает use case в соответствующие спецификации. Требования к компоненту — всегда. Требования к UI, к контрактам интеграций, к структуре БД и описание алгоритма — по признаку применимости.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Что признак применимости оценён по каждому аспекту явно, а не пропущен по невнимательности. Что каждый шаг сценария нашёл отражение хотя бы в одном документе и не осталось шагов, описанных словами «и далее система обрабатывает».</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Обратно Навигатору — сценарии, которые при детализации распадаются, потому что за одним use case прячутся два разных. И постановки, где аспект задет, а спецификации по нему нет: отсутствие документа заметить труднее, чем ошибку в нём, поэтому это самая частая дыра.</dd>
+    </dl>
+    <p class="io"><b>Вход</b> — use case. <b>Выход</b> — комплект спецификаций под фактический состав решения.</p>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">03</span>
+    <h2>Страж</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Архитектурное ревью постановки до того, как её увидит архитектор.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Согласованность с принятыми на проекте решениями и ограничениями. Что предлагаемое не противоречит существующим контрактам интеграций. Что у требования есть выполнимая реализация в текущей архитектуре, а не только в вакууме.</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Постановки, которые требуют менять то, что менять не планировалось, и не говорят об этом прямо. Скрытая цена изменения — самое частое, что архитектор возвращает вручную.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">04</span>
+    <h2>Бизнес-линза</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Проверяет, решает ли постановка ту задачу, ради которой затевалась.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Что связь между исходной проблемой и описанным решением прослеживается, а не подразумевается. Что критерии приёмки проверяют результат для пользователя, а не факт того, что код написан.</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Технически безупречные спецификации, из которых невозможно понять, что изменится для того, кто этим пользуется. Это самый частый тип постановки, который проходит все технические гейты и разваливается на демо.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">05</span>
+    <h2>Прагматик</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Оценивает реализуемость в текущих условиях, а не в принципе.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Соразмерность объёма работ ценности результата. Наличие зависимостей от смежных команд, которые в постановке не названы. Что требование можно реализовать в обозримом инкременте, а не только целиком.</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Постановки, у которых нет способа выкатиться частями, когда ценность позволяет резать. И те, где скрытая зависимость обнаруживается только на планировании.</dd>
+    </dl>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">06</span>
+    <h2>Стандарт</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Финальный гейт качества оформления.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Единообразие формулировок критериев приёмки. Полноту обязательных разделов. Терминологию по глоссарию проекта — одно понятие называется одним словом во всех документах. Проставленные связи: требование — задача, спецификация — смежные спецификации.</dd>
+      <dt>Что заворачивает</dt>
+      <dd>Всё, что не пройдёт формальную проверку у ревьюера, — чтобы человек тратил внимание на смысл, а не на оформление.</dd>
+    </dl>
+    <div class="aside">
+      <p>Именно этот гейт обеспечивает трассируемость, на которой позже работает сверка с реализацией. Без проставленных связей замкнуть контур технически невозможно.</p>
+    </div>
+  </div>
+</article>
+
+<article class="role">
+  <div class="wrap">
+    <span class="num">07</span>
+    <h2>Эволюция</h2>
+    <dl>
+      <dt>Что делает</dt>
+      <dd>Собирает обратную связь и правит правила остальных шести ролей.</dd>
+      <dt>Что проверяет</dt>
+      <dd>Какие замечания ревьюеры продолжают ставить вручную, несмотря на пройденные гейты. Каждое такое замечание — сигнал, что критерий одной из ролей сформулирован неточно или отсутствует.</dd>
+      <dt>Что меняется</dt>
+      <dd>Правила ролей, а не отдельные постановки. Это единственная роль, которая работает не с документом, а с самим процессом, и она же превращает конвейер из фиксированной конструкции в то, что улучшается от проекта к проекту.</dd>
+    </dl>
+  </div>
+</article>
+
+<section class="role">
+  <div class="wrap">
+    <h2>Что остаётся за человеком</h2>
+    <p>Все семь ролей производят черновик. Ответственность за содержание — на аналитике, и ни один гейт этого не меняет: они снимают механическую часть проверки, а не решение о том, правильная ли постановка.</p>
+    <p>Ничего не записывается в рабочие системы без подтверждения: сначала план, что и куда будет записано, затем подтверждение человеком, затем запись одним батчем.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><a class="inline" href="index.html">← Вернуться к описанию сквозного контура</a></p>
+    <p style="margin-top:24px">Написать — <a class="inline" href="https://linkedin.com/in/paul-jurich/">LinkedIn</a> · читать — <a class="inline" href="https://malari.tilda.ws/blog">блог</a></p>
+    <p class="note">Кейсы описаны обобщённо. Названия систем, сервисов, задач и объектов данных не приводятся; речь о методе, а не о конкретной инсталляции.</p>
+  </div>
+</footer>
+
+</body>
+</html>
